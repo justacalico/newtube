@@ -40,6 +40,20 @@ void main() {
     expect(calls, greaterThan(before));
   });
 
+  testWidgets('pull to refresh on the empty feed reloads', (tester) async {
+    var calls = 0;
+    final api = _CountingApi(() => calls++);
+    api.feed = const [];
+    final state = await testState(api: api);
+    await pumpPage(tester, state, const HomePage());
+    await tester.pumpAndSettle();
+    expect(find.text('No videos found'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+  });
+
   testWidgets('refresh button reloads on desktop', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     var calls = 0;

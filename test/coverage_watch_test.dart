@@ -364,6 +364,14 @@ void main() {
     view.onQualitySelected(const PlayableStream(url: 'u', quality: 'q'));
     view.onAudioSelected(const PlayableStream(url: 'a', quality: 'a'));
     view.onToggleFullscreen();
+    await tester.pumpAndSettle();
+
+    final fullscreen = tester.widget<PlayerView>(find.byType(PlayerView).last);
+    fullscreen.onQualitySelected(const PlayableStream(url: 'u', quality: 'q'));
+    fullscreen.onAudioSelected(const PlayableStream(url: 'a', quality: 'a'));
+    fullscreen.onToggleFullscreen();
+    await tester.pumpAndSettle();
+    expect(find.byType(PlayerView), findsOneWidget);
   });
 
   testWidgets('watch page up-next drag reorders', (tester) async {
@@ -419,6 +427,113 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
   });
+  testWidgets('fullscreen player next, pip and audio-only', (tester) async {
+    final player = FakePlayerController();
+    final pip = FakePipActions();
+    final state = await testState(
+      api: FakeYouTubeApi(),
+      player: player,
+      pipActions: pip,
+    );
+    state.playback.enqueue(testVideos.last);
+    await pumpPage(tester, state, WatchPage(video: testVideos.first));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Fullscreen'));
+    await tester.pumpAndSettle();
+
+    var view = tester.widget<PlayerView>(find.byType(PlayerView));
+    view.onAudioOnlyChanged?.call(true);
+    view.onPip?.call();
+    await tester.pump();
+    expect(pip.enters, 1);
+
+    view = tester.widget<PlayerView>(find.byType(PlayerView));
+    view.onNext?.call();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<WatchPage>(find.byType(WatchPage)).video.title,
+      'Second video',
+    );
+
+    view = tester.widget<PlayerView>(find.byType(PlayerView));
+    view.onPrevious?.call();
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<WatchPage>(find.byType(WatchPage)).video.title,
+      'First video',
+    );
+  });
+
+  testWidgets('long playlist scrolls in a fixed panel', (tester) async {
+    final playlist = PlaylistInfo(
+      id: 'pl1',
+      title: 'Big playlist',
+      author: 'Channel One',
+      videoCount: 14,
+      videos: [
+        for (var i = 0; i < 14; i++)
+          VideoInfo(
+            id: 'p$i',
+            title: 'Part $i',
+            author: 'Channel One',
+            channelId: 'c1',
+          ),
+      ],
+    );
+    final state = await testState(api: FakeYouTubeApi());
+    await pumpPage(
+      tester,
+      state,
+      WatchPage(video: playlist.videos.first, playlist: playlist, index: 0),
+      size: const Size(800, 1600),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(Scrollbar), findsWidgets);
+
+    await tester.ensureVisible(find.text('Part 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Part 1'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<WatchPage>(find.byType(WatchPage)).index, 1);
+  });
+
+  testWidgets('escape closes the settings panel first', (tester) async {
+    final player = FakePlayerController();
+    var exits = 0;
+    final state = await testState();
+    await pumpPage(
+      tester,
+      state,
+      Scaffold(
+        body: SizedBox(
+          width: 800,
+          height: 450,
+          child: PlayerView(
+            player: player,
+            streams: const [],
+            current: const PlayableStream(url: 'u', quality: 'q'),
+            isFullscreen: true,
+            onQualitySelected: (_) {},
+            onAudioSelected: (_) {},
+            onToggleFullscreen: () => exits++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(exits, 0);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(exits, 1);
+  });
+
   testWidgets('watch page queue reorder callback', (tester) async {
     final state = await testState();
     state.playback

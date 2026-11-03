@@ -99,6 +99,26 @@ void main() {
     expect(find.text('No searches yet'), findsOneWidget);
   });
 
+  testWidgets('clear button empties the field', (tester) async {
+    final api = FakeYouTubeApi()..suggestions = ['flutter widgets'];
+    final state = await testState(api: api);
+    await pumpPage(tester, state, const SearchPage());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'flutter');
+    await tester.pump();
+    expect(find.byTooltip('Clear'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pump();
+    expect(find.byTooltip('Clear'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+    expect(find.text('No searches yet'), findsOneWidget);
+  });
+
   testWidgets('a stale suggestion response is dropped', (tester) async {
     final gate = Completer<List<String>>();
     final api = FakeYouTubeApi(searchResults: SearchResults(videos: testVideos))

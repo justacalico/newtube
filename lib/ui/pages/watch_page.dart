@@ -102,6 +102,7 @@ class _WatchPageState extends State<WatchPage>
   StreamSubscription<bool>? _completedSub;
   PipActions? _pipActions;
   MediaControls? _mediaControls;
+  final _playlistScroll = ScrollController();
 
   @override
   void initState() {
@@ -791,6 +792,7 @@ class _WatchPageState extends State<WatchPage>
     }
     _autoplayTimer?.cancel();
     _skipper?.dispose();
+    _playlistScroll.dispose();
     final player = _player;
     if (player != null) _state.playback.release(player);
     _pipActions?.exitPip();
@@ -1211,7 +1213,9 @@ class _WatchPageState extends State<WatchPage>
             height: 420,
             child: Scrollbar(
               thumbVisibility: true,
+              controller: _playlistScroll,
               child: ListView.builder(
+                controller: _playlistScroll,
                 itemCount: widget.playlist!.videos.length,
                 itemBuilder: (context, i) => VideoListTile(
                   video: widget.playlist!.videos[i],

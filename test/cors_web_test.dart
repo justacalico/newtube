@@ -99,6 +99,10 @@ void main() {
     await tester.tap(find.text('Videos are blocked in the browser'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('non-web feed error hides cors help', (tester) async {

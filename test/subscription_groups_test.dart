@@ -74,6 +74,22 @@ void main() {
     expect(store.groupOf('UC1'), 'Favs');
   });
 
+  testWidgets('group dialog submits on keyboard done', (tester) async {
+    final store = SubscriptionsStore({
+      'UC1': const ChannelInfo(id: 'UC1', name: 'Alpha'),
+    });
+    final state = await testState(subscriptions: store);
+    await pumpPage(tester, state, const SubscriptionsPage());
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Favs');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(store.groupOf('UC1'), 'Favs');
+  });
+
   testWidgets('feed loads channels concurrently', (tester) async {
     final store = SubscriptionsStore({
       for (var i = 0; i < 8; i++) 'UC$i': ChannelInfo(id: 'UC$i', name: 'Ch$i'),

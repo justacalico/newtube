@@ -20,7 +20,12 @@ void main() {
         ),
       ]
       ..channelPlaylistList = [
-        const PlaylistInfo(id: 'pl1', title: 'My list', videos: []),
+        const PlaylistInfo(
+          id: 'pl1',
+          title: 'My list',
+          videoCount: 3,
+          videos: [],
+        ),
       ]
       ..channelAboutInfo = const ChannelAbout(
         description: 'a channel',

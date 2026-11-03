@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -230,4 +231,46 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('storyboard preview falls back on image error', (tester) async {
+    debugNetworkImageHttpClientProvider = () => _FailHttpClient();
+    try {
+      final player = FakePlayerController()
+        ..duration = const Duration(minutes: 3);
+      final state = await testState();
+      await tester.pumpWidget(
+        _wrap(
+          state,
+          PlayerView(
+            player: player,
+            streams: testStreams,
+            current: testStreams[1],
+            onQualitySelected: (_) {},
+            onAudioSelected: (_) {},
+            onToggleFullscreen: () {},
+            storyboard: _board,
+          ),
+        ),
+      );
+
+      final slider = find.byKey(const ValueKey('seekSlider'));
+      final rect = tester.getRect(slider);
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: rect.center);
+      await gesture.moveTo(rect.center);
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+      expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
+    } finally {
+      debugNetworkImageHttpClientProvider = null;
+    }
+  });
+}
+
+class _FailHttpClient extends Fake implements HttpClient {
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) => throw StateError('offline');
 }

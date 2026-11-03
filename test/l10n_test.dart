@@ -329,6 +329,11 @@ void touchAll(AppLocalizations l) {
   l.savePlaylist;
   l.playlistSaved;
   l.videoActions;
+  l.minimize;
+  l.maximize;
+  l.removeFromQueue;
+  l.unhide;
+  l.unsubscribeConfirm('chan');
 }
 
 void main() {
