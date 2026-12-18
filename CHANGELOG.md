@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v0.31.1 - 2026-12-18
+#### Bug Fixes
+- play age-restricted YouTube videos - (645b606) - HttpAnimations
+- 修复长播放列表滚动条并补齐覆盖率 - (3a68380) - HttpAnimations
+- 第三轮界面审查修复 - (825b549) - HttpAnimations
+- 修复界面缺陷并打磨细节 - (fbeadc2) - HttpAnimations
+
+- - -
+
 ## v0.31.0 - 2026-10-29
 #### Features
 - (**ui**) 观看页桌面端新增剧院模式 - (4d210ae) - HttpAnimations
