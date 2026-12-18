@@ -811,12 +811,6 @@ abstract class AppLocalizations {
   /// **'View release'**
   String get viewRelease;
 
-  /// No description provided for @allReleases.
-  ///
-  /// In en_GB, this message translates to:
-  /// **'All releases'**
-  String get allReleases;
-
   /// No description provided for @sourceCode.
   ///
   /// In en_GB, this message translates to:

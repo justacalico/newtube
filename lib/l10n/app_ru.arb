@@ -118,7 +118,6 @@
   "updateAvailable": "Доступна новая версия",
   "checkFailed": "Не удалось проверить обновления",
   "viewRelease": "Открыть релиз",
-  "allReleases": "Все релизы",
   "sourceCode": "Исходный код",
   "licence": "Лицензия",
   "licenceText": "GNU Affero General Public License v3.0",

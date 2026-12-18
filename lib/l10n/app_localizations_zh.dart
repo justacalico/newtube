@@ -364,9 +364,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get viewRelease => '查看该版本';
 
   @override
-  String get allReleases => '所有版本';
-
-  @override
   String get sourceCode => '源代码';
 
   @override
