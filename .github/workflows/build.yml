@@ -246,6 +246,7 @@ jobs:
           curl -fsSL -o /tmp/appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${APPIMAGE_TOOL_ARCH}.AppImage"
           chmod +x /tmp/appimagetool
           APPDIR=$(mktemp -d)
+          chmod 755 "$APPDIR"
           mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib/newtube" "$APPDIR/usr/share/applications" "$APPDIR/usr/share/icons/hicolor/256x256/apps"
           cp -a "$BUNDLE/." "$APPDIR/usr/lib/newtube/"
           cat > "$APPDIR/AppRun" <<'EOF'
@@ -261,6 +262,7 @@ jobs:
           install -m644 packaging/linux/newtube.png "$APPDIR/${{ env.APP_ID }}.png"
           install -m644 packaging/linux/newtube.png "$APPDIR/usr/share/icons/hicolor/256x256/apps/${{ env.APP_ID }}.png"
           install -m644 packaging/linux/newtube.desktop "$APPDIR/usr/share/applications/${{ env.APP_ID }}.desktop"
+          chmod -R a+rX "$APPDIR"
           ARCH=$APPIMAGE_TOOL_ARCH /tmp/appimagetool --appimage-extract-and-run "$APPDIR" "artifacts/newtube-${VERSION}-linux-${LINUX_ARCH}.AppImage" || \
           ARCH=$APPIMAGE_TOOL_ARCH /tmp/appimagetool "$APPDIR" "artifacts/newtube-${VERSION}-linux-${LINUX_ARCH}.AppImage"
 
