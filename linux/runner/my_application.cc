@@ -7,6 +7,30 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+// Apple AGX rejects Impeller's 4x MSAA and compute submits while the window
+// is resizing (DRM_IOCTL_ASAHI_SUBMIT Invalid argument, tile 32x16 samples 4).
+// Mesa then keeps going and the process dies with SIGBUS while the implicit
+// view is torn down. Skia does not submit that frame.
+static gboolean running_on_apple_gpu(void) {
+  gchar* compatible = nullptr;
+  gsize length = 0;
+  if (!g_file_get_contents("/sys/firmware/devicetree/base/compatible",
+                           &compatible, &length, nullptr)) {
+    return FALSE;
+  }
+  gboolean apple = FALSE;
+  for (gsize i = 0; i < length;) {
+    const gchar* entry = compatible + i;
+    if (g_str_has_prefix(entry, "apple")) {
+      apple = TRUE;
+      break;
+    }
+    i += strlen(entry) + 1;
+  }
+  g_free(compatible);
+  return apple;
+}
+
 struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
@@ -57,6 +81,9 @@ static void my_application_activate(GApplication* application) {
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
+  if (running_on_apple_gpu()) {
+    fl_dart_project_set_enable_impeller(project, FALSE);
+  }
 
   FlView* view = fl_view_new(project);
   GdkRGBA background_color;
