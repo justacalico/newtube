@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v0.31.2 - 2026-12-18
+#### Bug Fixes
+- (**linux**) use Skia on Apple GPUs so resize does not SIGBUS - (ae4a62b) - HttpAnimations
+
+- - -
+
 ## v0.31.1 - 2026-12-18
 #### Bug Fixes
 - play age-restricted YouTube videos - (645b606) - HttpAnimations
