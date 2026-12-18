@@ -43,7 +43,7 @@ class UnsupportedPlayerController implements PlayerController {
   Stream<bool> get completedStream => const Stream.empty();
 
   @override
-  Future<void> open(String url, {String? audioUrl}) async {
+  Future<void> open(String url, {String? audioUrl, bool play = true}) async {
     debugLog('[player] playback unsupported on this platform: $url');
   }
 

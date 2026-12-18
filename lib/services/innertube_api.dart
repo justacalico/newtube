@@ -267,13 +267,16 @@ class InnertubeApi implements YouTubeApi {
     }, client: 'ANDROID');
     var status = r['playabilityStatus'];
     if (status is Map<String, dynamic> &&
-        status['status'] == 'LOGIN_REQUIRED') {
+        (status['status'] == 'LOGIN_REQUIRED' ||
+            status['status'] == 'AGE_CHECK_REQUIRED')) {
       debugLog('[api] $videoId: login required, retrying via VISIONOS');
-      r = await _post('player', {
-        'videoId': videoId,
-        'contentCheckOk': true,
-        'racyCheckOk': true,
-      }, client: 'VISIONOS');
+      final visitor = await _visitorData();
+      r = await _post(
+        'player',
+        {'videoId': videoId, 'contentCheckOk': true, 'racyCheckOk': true},
+        client: 'VISIONOS',
+        visitorData: visitor,
+      );
       status = r['playabilityStatus'];
     }
     if (status is Map<String, dynamic> && status['status'] != 'OK') {
@@ -960,7 +963,9 @@ class PlayabilityException implements Exception {
   final String reason;
   const PlayabilityException(this.status, this.reason);
 
-  bool get isAgeGate => status == 'LOGIN_REQUIRED' && !isMembersOnly;
+  bool get isAgeGate =>
+      (status == 'LOGIN_REQUIRED' || status == 'AGE_CHECK_REQUIRED') &&
+      !isMembersOnly;
   bool get isMembersOnly => reason.contains('members');
   bool get isPrivate => status == 'LOGIN_REQUIRED' || status == 'ERROR';
   bool get isUnavailable =>

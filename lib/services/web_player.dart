@@ -146,7 +146,7 @@ class WebPlayerController implements PlayerController {
   }
 
   @override
-  Future<void> open(String url, {String? audioUrl}) async {
+  Future<void> open(String url, {String? audioUrl, bool play = true}) async {
     debugLog(
       '[player] open $url${audioUrl == null ? '' : ' + audio $audioUrl'}',
     );
@@ -158,7 +158,7 @@ class WebPlayerController implements PlayerController {
     _video.src = url;
     _video.playbackRate = _rate;
     _video.defaultPlaybackRate = _rate;
-    _video.autoplay = true;
+    _video.autoplay = play;
     if (audioUrl != null) {
       _audio = web.HTMLAudioElement()
         ..src = audioUrl
@@ -168,6 +168,7 @@ class WebPlayerController implements PlayerController {
     }
     _poll?.cancel();
     _poll = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
+    if (play) await this.play();
   }
 
   @override

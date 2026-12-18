@@ -258,10 +258,15 @@ class _WatchPageState extends State<WatchPage>
             '${open.audioUrl == null ? '' : ' + separate audio'}',
           );
           try {
-            await player.open(open.stream.url, audioUrl: open.audioUrl);
+            await player.open(
+              open.stream.url,
+              audioUrl: open.audioUrl,
+              play: false,
+            );
             await player.setRate(
               session.lastRate ?? state.settings.defaultSpeed,
             );
+            if (!state.settings.autoplay) await player.pause();
             final resumed = widget.startSeconds == 0;
             final resumeSeconds = widget.startSeconds > 0
                 ? widget.startSeconds
@@ -283,9 +288,6 @@ class _WatchPageState extends State<WatchPage>
                   ),
                 );
               }
-            }
-            if (!state.settings.autoplay) {
-              await player.pause();
             }
           } catch (e) {
             await player.dispose();
@@ -313,6 +315,15 @@ class _WatchPageState extends State<WatchPage>
         _currentAudio = currentAudio;
         _caption = _initialCaption(details.captions);
       });
+      if (!adopted && state.settings.autoplay) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted &&
+              identical(_player, player) &&
+              (ModalRoute.of(context)?.isCurrent ?? true)) {
+            unawaited(player.play());
+          }
+        });
+      }
       session.attach(
         player,
         widget.video,
