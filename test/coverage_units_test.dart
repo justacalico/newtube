@@ -135,6 +135,10 @@ void main() {
     expect(e.isPrivate, isTrue);
     expect(e.isUnavailable, isTrue);
     expect(e.isAgeGate, isFalse);
+    expect(
+      const PlayabilityException('AGE_CHECK_REQUIRED', 'Sign in').isAgeGate,
+      isTrue,
+    );
     expect(e.isMembersOnly, isFalse);
     const members = PlayabilityException(
       'LOGIN_REQUIRED',

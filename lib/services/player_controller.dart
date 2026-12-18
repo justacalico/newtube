@@ -26,7 +26,7 @@ abstract class PlayerController {
   Stream<bool> get mutedStream;
   Stream<bool> get completedStream;
 
-  Future<void> open(String url, {String? audioUrl});
+  Future<void> open(String url, {String? audioUrl, bool play = true});
   Future<void> play();
   Future<void> pause();
   Future<void> seek(Duration position);

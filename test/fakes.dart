@@ -336,11 +336,11 @@ class FakePlayerController implements PlayerController {
   Stream<bool> get completedStream => _completed.stream;
 
   @override
-  Future<void> open(String url, {String? audioUrl}) async {
+  Future<void> open(String url, {String? audioUrl, bool play = true}) async {
     final error = openError;
     if (error != null) throw error;
     opened.add(audioUrl == null ? url : '$url+$audioUrl');
-    playing = true;
+    playing = play;
     position = Duration.zero;
     rate = 1.0;
     await openGate?.future;

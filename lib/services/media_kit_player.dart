@@ -59,7 +59,7 @@ class MediaKitPlayerController implements PlayerController {
   Stream<bool> get completedStream => _player.stream.completed;
 
   @override
-  Future<void> open(String url, {String? audioUrl}) async {
+  Future<void> open(String url, {String? audioUrl, bool play = true}) async {
     debugLog(
       '[player] open $url${audioUrl == null ? '' : ' + audio $audioUrl'}',
     );
@@ -71,7 +71,7 @@ class MediaKitPlayerController implements PlayerController {
           await platform.command(['audio-add', audioUrl]);
         }
       }
-      await _player.play();
+      if (play) await _player.play();
     } catch (e) {
       debugLog('[player] open failed: $e');
       rethrow;

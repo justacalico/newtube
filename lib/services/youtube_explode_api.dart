@@ -248,8 +248,16 @@ class YouTubeExplodeApi implements YouTubeApi {
 
   @override
   Future<VideoDetails> videoDetails(String videoId) async {
-    final video = await _yt.videos.get(yt.VideoId(videoId));
     final details = await _innertube.videoDetails(videoId);
+    yt.Video? video;
+    try {
+      video = await _yt.videos.get(yt.VideoId(videoId));
+    } on Object {
+      // The Innertube player response already supplied the streams. Metadata
+      // from youtube_explode is supplemental and can reject age gated videos.
+      // Keep the Innertube details in that case.
+    }
+    if (video == null) return details;
     return VideoDetails(
       info: VideoInfo(
         id: video.id.value,

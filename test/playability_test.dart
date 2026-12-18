@@ -24,24 +24,28 @@ void main() {
   });
 
   test('age-gated retries via VISIONOS', () async {
-    final bodies = <String>[];
-    final api = InnertubeApi(
-      httpClient: MockClient((req) async {
-        bodies.add(req.url.toString());
-        if (bodies.length == 1) {
+    for (final status in ['LOGIN_REQUIRED', 'AGE_CHECK_REQUIRED']) {
+      final bodies = <String>[];
+      final api = InnertubeApi(
+        httpClient: MockClient((req) async {
+          if (req.url.path.endsWith('/player')) {
+            bodies.add(req.url.toString());
+          }
+          if (bodies.length == 1) {
+            return http.Response(
+              '{"playabilityStatus":{"status":"$status","reason":"Sign in to confirm your age"}}',
+              200,
+            );
+          }
           return http.Response(
-            '{"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm your age"}}',
+            '{"playabilityStatus":{"status":"OK"},"videoDetails":{"title":"t","author":"a","channelId":"c","lengthSeconds":"60"},"streamingData":{"formats":[]}}',
             200,
           );
-        }
-        return http.Response(
-          '{"playabilityStatus":{"status":"OK"},"videoDetails":{"title":"t","author":"a","channelId":"c","lengthSeconds":"60"},"streamingData":{"formats":[]}}',
-          200,
-        );
-      }),
-    );
-    final details = await api.videoDetails('x');
-    expect(details.info.title, 't');
-    expect(bodies.length, 2);
+        }),
+      );
+      final details = await api.videoDetails('x');
+      expect(details.info.title, 't');
+      expect(bodies.length, 2);
+    }
   });
 }
