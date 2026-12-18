@@ -9,7 +9,6 @@ import '../../services/mcp_server.dart';
 import '../../services/backup.dart';
 import '../../services/opml.dart';
 import '../../utils/debug_log.dart';
-import '../../services/version_checker.dart';
 import '../../state/app_state.dart';
 import '../../state/settings_store.dart';
 import '../shell/title_bar.dart' show isDesktopPlatform;
@@ -914,11 +913,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: Text(l10n.viewRelease),
                 onTap: () => state.launch(Uri.parse(result.releaseUrl)),
               ),
-            ListTile(
-              leading: const Icon(Icons.new_releases_outlined),
-              title: Text(l10n.allReleases),
-              onTap: () => state.launch(Uri.parse(VersionChecker.releasesUrl)),
-            ),
             ListTile(
               leading: const Icon(Icons.code),
               title: Text(l10n.sourceCode),

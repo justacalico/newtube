@@ -369,9 +369,6 @@ class AppLocalizationsGa extends AppLocalizations {
   String get viewRelease => 'Amharc ar an eisiúint';
 
   @override
-  String get allReleases => 'Gach eisiúint';
-
-  @override
   String get sourceCode => 'Cód foinseach';
 
   @override

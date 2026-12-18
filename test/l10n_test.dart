@@ -132,7 +132,6 @@ void touchAll(AppLocalizations l) {
   l.updateAvailable;
   l.checkFailed;
   l.viewRelease;
-  l.allReleases;
   l.sourceCode;
   l.licence;
   l.licenceText;

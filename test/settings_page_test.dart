@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:newtube/models/app_update.dart';
-import 'package:newtube/services/version_checker.dart';
 import 'package:newtube/state/settings_store.dart';
 import 'package:newtube/ui/pages/settings_page.dart';
 
@@ -276,22 +275,12 @@ void main() {
     expect(state.searchHistory.entries, isNotEmpty);
   });
 
-  testWidgets('launches releases, source and licence links', (tester) async {
+  testWidgets('launches source and licence links', (tester) async {
     final launched = <Uri>[];
     final state = await testState(launched: launched);
     await pumpPage(tester, state, const SettingsPage());
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('All releases'),
-      200,
-      scrollable: find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-      ),
-    );
-    await tester.ensureVisible(find.text('All releases'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('All releases'));
     await tester.scrollUntilVisible(
       find.text('Source code'),
       200,
@@ -299,6 +288,7 @@ void main() {
         (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
       ),
     );
+    expect(find.text('All releases'), findsNothing);
     await tester.ensureVisible(find.text('Source code'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Source code'));
@@ -314,7 +304,6 @@ void main() {
     await tester.tap(find.text('Licence'));
     await tester.pump();
     expect(launched.map((u) => u.toString()), [
-      VersionChecker.releasesUrl,
       'https://gitlab.com/HttpAnimations/newtube',
       'https://www.gnu.org/licenses/agpl-3.0.html',
     ]);

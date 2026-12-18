@@ -369,9 +369,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get viewRelease => 'Открыть релиз';
 
   @override
-  String get allReleases => 'Все релизы';
-
-  @override
   String get sourceCode => 'Исходный код';
 
   @override

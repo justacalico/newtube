@@ -118,7 +118,6 @@
   "updateAvailable": "New version available",
   "checkFailed": "Could not check for updates",
   "viewRelease": "View release",
-  "allReleases": "All releases",
   "sourceCode": "Source code",
   "licence": "Licence",
   "licenceText": "GNU Affero General Public Licence v3.0",

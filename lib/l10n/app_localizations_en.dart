@@ -369,9 +369,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewRelease => 'View release';
 
   @override
-  String get allReleases => 'All releases';
-
-  @override
   String get sourceCode => 'Source code';
 
   @override
@@ -1421,9 +1418,6 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
 
   @override
   String get viewRelease => 'View release';
-
-  @override
-  String get allReleases => 'All releases';
 
   @override
   String get sourceCode => 'Source code';
