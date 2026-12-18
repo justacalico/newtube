@@ -64,7 +64,7 @@ jobs:
             BUILD_ALL="true"
           fi
           if [ "$BUILD_ALL" = "true" ]; then
-            TARGETS='[{"target":"linux","os":"ubuntu-latest","arch":"x86_64"},{"target":"linux-arm64","os":"ubuntu-24.04-arm","arch":"aarch64"},{"target":"android","os":"ubuntu-latest"},{"target":"windows","os":"windows-latest"},{"target":"macos","os":"macos-latest"},{"target":"ios","os":"macos-latest"},{"target":"web","os":"ubuntu-latest"}]'
+            TARGETS='[{"target":"linux","os":"ubuntu-latest","arch":"x86_64"},{"target":"linux-arm64","os":"ubuntu-24.04-arm","arch":"aarch64"},{"target":"android","os":"ubuntu-latest"},{"target":"windows","os":"windows-latest"},{"target":"macos","os":"macos-latest"},{"target":"web","os":"ubuntu-latest"}]'
           else
             TARGETS='[]'
           fi
@@ -332,13 +332,13 @@ jobs:
           ls -la ../../../../../artifacts/
 
       - name: Build iOS
-        if: matrix.target == 'ios'
+        if: matrix.target == 'macos'
         run: |
           flutter build ios --release --no-codesign --build-name="$VERSION" --build-number="$BUILD_NUMBER"
-          mkdir -p artifacts Payload
+          mkdir -p artifacts-ios Payload
           cp -r "build/ios/iphoneos/Runner.app" Payload/
-          ditto -c -k --sequesterRsrc --keepParent Payload "artifacts/newtube-${VERSION}-ios.ipa"
-          ls -la artifacts/
+          ditto -c -k --sequesterRsrc --keepParent Payload "artifacts-ios/newtube-${VERSION}-ios.ipa"
+          ls -la artifacts-ios/
 
       - name: Build web
         if: matrix.target == 'web'
@@ -353,6 +353,14 @@ jobs:
         with:
           name: ${{ matrix.target }}
           path: artifacts/
+          retention-days: 400
+
+      - name: Upload iOS artifact
+        if: matrix.target == 'macos'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: artifacts-ios/
           retention-days: 400
 
   release:
