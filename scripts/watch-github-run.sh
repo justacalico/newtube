@@ -78,10 +78,40 @@ find_run() {
   return 1
 }
 
+# True when every unfinished job never received a hosted runner. A real
+# build failure has a runner name, so this stays false and the run fails.
+runner_not_acquired() {
+  local run_id="$1" id runner ann bad=0
+  while IFS=$'\t' read -r id runner; do
+    [ -n "$id" ] || continue
+    bad=1
+    if [ -n "$runner" ]; then
+      return 1
+    fi
+    ann=$(gh api "repos/$REPO/check-runs/$id/annotations" -q '.[].message' 2>/dev/null || true)
+    if ! printf '%s\n' "$ann" | grep -q 'not acquired by Runner'; then
+      return 1
+    fi
+  done < <(gh api "repos/$REPO/actions/runs/$run_id/jobs" \
+    -q '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != null) | [.id, (.runner_name // "")] | @tsv')
+  [ "$bad" -eq 1 ]
+}
+
+rerun_unacquired() {
+  local run_id="$1" id runner
+  while IFS=$'\t' read -r id runner; do
+    [ -n "$id" ] || continue
+    [ -z "$runner" ] || continue
+    echo "Rerunning job $id (no hosted runner was assigned)" >&2
+    gh run rerun "$run_id" -R "$REPO" --job "$id"
+  done < <(gh api "repos/$REPO/actions/runs/$run_id/jobs" \
+    -q '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != null) | [.id, (.runner_name // "")] | @tsv')
+}
+
 watch_run() {
-  local run_id="$1" conclusion="" attempt err_file api_err
+  local run_id="$1" conclusion="" attempt err_file api_err status reruns=0
   echo "Watching GitHub run $run_id..."
-  for attempt in $(seq 1 8); do
+  for attempt in $(seq 1 12); do
     # --exit-status does not treat every non-success conclusion as a
     # failure, so always verify the conclusion from the API afterwards.
     gh run watch "$run_id" -R "$REPO" --exit-status 2>&1 || true
@@ -98,12 +128,29 @@ watch_run() {
       success)
         return 0
         ;;
-      failure | cancelled | timed_out | startup_failure | action_required | stale | skipped | neutral)
+      failure | cancelled)
+        if [ "$reruns" -lt 3 ] && runner_not_acquired "$run_id"; then
+          reruns=$((reruns + 1))
+          echo "Hosted runner was not acquired, rerunning ($reruns/3)" >&2
+          rerun_unacquired "$run_id"
+          for _ in 1 2 3 4 5 6; do
+            status=$(gh api "repos/$REPO/actions/runs/$run_id" -q '.status' 2>/dev/null || true)
+            if [ "$status" = "queued" ] || [ "$status" = "in_progress" ] || [ "$status" = "pending" ]; then
+              break
+            fi
+            sleep 5
+          done
+          continue
+        fi
+        echo "GitHub run $run_id concluded: $conclusion" >&2
+        return 1
+        ;;
+      timed_out | startup_failure | action_required | stale | skipped | neutral)
         echo "GitHub run $run_id concluded: $conclusion" >&2
         return 1
         ;;
       *)
-        if [ "$attempt" -lt 8 ]; then
+        if [ "$attempt" -lt 12 ]; then
           echo "gh run watch lost connection (attempt $attempt), retrying..." >&2
           rate_limit_wait "$api_err"
           sleep 10
